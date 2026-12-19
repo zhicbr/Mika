@@ -14,7 +14,7 @@ class SelfConfigImplTest {
 
     @Test fun offersOnlyPreferencesAvailableToday() {
         val keys = SelfConfigImpl(flags()).options().map { it.key }.toSet()
-        assertEquals(setOf("operating_pace", "mute_apps", "appearance", "capsule", "keep_screen_on"), keys)
+        assertEquals(setOf("operating_pace", "appearance", "accent_color", "capsule"), keys)
     }
 
     @Test fun modelsKeysAndAnythingThatDeletesDataAreNotOffered() {
@@ -29,21 +29,22 @@ class SelfConfigImplTest {
         val s = SelfConfigImpl(f)
         assertNull(s.set("operating_pace", "fast"))
         assertEquals(OperatingPace.FAST, f.operatingPace())
-        assertNull(s.set("mute_apps", "off"))
-        assertEquals(false, f.muteTarget())
         assertNull(s.set("appearance", "dark"))
         assertEquals(ThemeMode.Dark, f.themeMode())
+        assertNull(s.set("accent_color", "Purple"))
+        assertEquals(ThemeAccent.Purple, f.themeAccent())
         assertNull(s.set("capsule", "off"))
         assertEquals(CapsuleMode.Off, f.capsuleMode())
-        assertNull(s.set("keep_screen_on", "off"))
-        assertEquals(false, f.keepScreenOn())
     }
 
     @Test fun badValuesAndUnknownKeysAreReported() {
         val s = SelfConfigImpl(flags())
         assertNotNull(s.set("operating_pace", "turbo"))
         assertNotNull(s.set("appearance", "sepia"))
-        assertNotNull(s.set("mute_apps", "maybe"))
+        assertNotNull(s.set("accent_color", "green"))
+        // 屏幕常亮、App 静音由 Mika 定,不在可改的设置里
+        assertEquals("there is no such setting", s.set("mute_apps", "off"))
+        assertEquals("there is no such setting", s.set("keep_screen_on", "off"))
         assertEquals("there is no such setting", s.set("api_key", "sk-123"))
         assertEquals("there is no such setting", s.set("container_network", "on"))
     }

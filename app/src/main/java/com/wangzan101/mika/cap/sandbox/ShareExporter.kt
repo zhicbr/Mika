@@ -8,7 +8,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
 import android.webkit.MimeTypeMap
-import com.wangzan101.mika.chat.SharedFile
 import com.wangzan101.mika.core.workspace.GatedFile
 import com.wangzan101.mika.core.workspace.SandboxError
 import com.wangzan101.mika.core.cap.sandbox.ShareRules
@@ -17,6 +16,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.InputStream
+import java.security.MessageDigest
 
 class FileTooLarge(val bytes: Long) : Exception("file is larger than ${ShareRules.MAX_BYTES shr 20} MB")
 
@@ -30,11 +30,15 @@ class ShareExporter(private val context: Context) {
     suspend fun export(file: GatedFile, requestedName: String): SharedFile = withContext(Dispatchers.IO) {
         if (!ShareRules.plainName(requestedName)) throw SandboxError("invalid_arguments", "name: must be a plain file name", recoverable = true)
         val name = ShareRules.fitName(requestedName)
-        if (ShareRules.refusedType(name) || ShareRules.refusedType(file.name)) {
-            throw SandboxError("share_refused_type", "App installation packages cannot be shared.", recoverable = false)
-        }
         if (file.size > ShareRules.MAX_BYTES) throw FileTooLarge(file.size)
         copyOut(file.input(), name)
+    }
+
+    /** 用户点「存到手机」:把 Mika 里的一个文件(对话里放着的)复制进「下载/Mika」。 */
+    suspend fun exportUri(uri: Uri, requestedName: String): SharedFile = withContext(Dispatchers.IO) {
+        val name = ShareRules.fitName(requestedName.takeIf(ShareRules::plainName) ?: "file")
+        val input = context.contentResolver.openInputStream(uri) ?: throw IllegalStateException("cannot open $uri")
+        input.use { copyOut(it, name) }
     }
 
     private suspend fun copyOut(input: InputStream, name: String): SharedFile {
@@ -46,6 +50,7 @@ class ShareExporter(private val context: Context) {
             put(MediaStore.Downloads.IS_PENDING, 1)
         }
         val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: throw IllegalStateException("MediaStore insert failed")
+        val digest = MessageDigest.getInstance("SHA-256")
         var size = 0L
         try {
             resolver.openOutputStream(uri)!!.use { out ->
@@ -59,6 +64,7 @@ class ShareExporter(private val context: Context) {
                     // 检查之后文件又变大了:同样按上限算
                     if (size > ShareRules.MAX_BYTES) throw FileTooLarge(size)
                     out.write(buf, 0, n)
+                    digest.update(buf, 0, n)
                 }
             }
             currentCoroutineContext().ensureActive()
@@ -68,7 +74,7 @@ class ShareExporter(private val context: Context) {
             throw e
         }
         val actual = displayName(uri) ?: name
-        return SharedFile(actual, size, "Download/Mika/$actual", uri.toString())
+        return SharedFile(actual, size, "Download/Mika/$actual", uri.toString(), digest.digest().joinToString("") { "%02x".format(it) })
     }
 
     /**

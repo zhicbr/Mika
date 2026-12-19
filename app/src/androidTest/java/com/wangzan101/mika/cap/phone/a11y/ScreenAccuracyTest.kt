@@ -5,10 +5,10 @@ import android.content.Intent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.wangzan101.mika.cap.phone.a11y.DeviceSupport.TEST_PACKAGE
-import com.wangzan101.mika.core.uistate.ActionResult
-import com.wangzan101.mika.core.uistate.ScreenSnapshot
-import com.wangzan101.mika.core.uistate.UiElement
-import com.wangzan101.mika.core.uistate.Verification
+import com.wangzan101.mika.core.screen.uistate.ActionResult
+import com.wangzan101.mika.core.screen.uistate.ScreenSnapshot
+import com.wangzan101.mika.core.screen.uistate.UiElement
+import com.wangzan101.mika.core.screen.uistate.Verification
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -98,7 +98,10 @@ class ScreenAccuracyTest {
     @Test
     fun typingIntoAButtonDoesNotTapIt() = runBlocking<Unit> {
         val s = openFields()
-        assertEquals(ActionResult.Failed("not_editable"), screen.typeText(s.named("7").ref, s.snapshotId, "咖啡"))
+        assertEquals(
+            ActionResult.Failed("not_editable", "If this is a visible input box, give its point instead."),
+            screen.typeText(s.named("7").ref, s.snapshotId, "咖啡"),
+        )
         // 没有点下去:结果仍是 0
         assertTrue(screen.snapshot().elements.any { it.name == "0" })
     }

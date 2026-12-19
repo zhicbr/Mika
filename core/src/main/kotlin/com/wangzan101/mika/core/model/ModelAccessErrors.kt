@@ -1,5 +1,6 @@
 package com.wangzan101.mika.core.model
 
+import com.wangzan101.mika.core.net.str
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -38,6 +39,8 @@ object ModelAccessErrors {
         "do not have access to the model", "does not have access to the model", "does not have access to model",
         "do not have access to model", "no access to model", "no permission to access the model", "no permission to use the model",
         "model_not_available", "model is not available", "model not available", "not available for your account",
+        "is not available on", "not available on", "not allowed to access", "require_workers_paid",
+        "has been deprecated", "was deprecated",
         "未开通", "没有开通", "尚未开通", "无权限", "没有权限使用", "无权访问", "无权使用",
         // 模型已经下线
         "no longer available", "has been retired", "has been discontinued", "has been shut down",
@@ -75,12 +78,12 @@ object ModelAccessErrors {
     /** [model] 是请求的模型名。 */
     fun of(status: Int, body: String, model: String): ModelError? {
         val lower = body.lowercase()
-        if (status == 429) return if (QUOTA_ZERO.containsMatchIn(lower)) ModelError.ModelNotAvailable(model, detail(body)) else null
+        if (status == 429) return if (QUOTA_ZERO.containsMatchIn(lower)) ModelError.ModelNotAvailable(model, detail(body), status) else null
         if (status != 400 && status != 403 && status != 404) return null
         return when {
             TOOLS_UNSUPPORTED.any { it in lower } -> ModelError.ToolsUnsupported(model)
-            ENDPOINT_MISMATCH.any { it in lower } && aboutTheModel(lower, body, model) -> ModelError.ModelNotAvailable(model, detail(body))
-            NOT_AVAILABLE.any { it in lower } || MODEL_RETIRED.containsMatchIn(lower) -> ModelError.ModelNotAvailable(model, detail(body))
+            ENDPOINT_MISMATCH.any { it in lower } && aboutTheModel(lower, body, model) -> ModelError.ModelNotAvailable(model, detail(body), status)
+            NOT_AVAILABLE.any { it in lower } || MODEL_RETIRED.containsMatchIn(lower) -> ModelError.ModelNotAvailable(model, detail(body), status)
             status != 404 && NOT_FOUND.any { it in lower } -> ModelError.ModelNotFound(model, jsonDetail(body))
             else -> null
         }
@@ -98,18 +101,19 @@ object ModelAccessErrors {
 
     /** 去掉首尾空白;超过 [DETAIL_MAX] 个字时截短,末尾加「…」,看得出后面还有。 */
     internal fun clip(text: String): String =
-        text.trim().let { if (it.length <= DETAIL_MAX) it else it.take(DETAIL_MAX).trimEnd() + "…" }
+        text.trim().let { if (it.length <= DETAIL_MAX) it else it.takeWhole(DETAIL_MAX).trimEnd() + "…" }
 
     /** JSON 对象(有的服务回数组,取第一个)里的 `error.message`、`error`(是字符串时)、`message`、`msg`、`detail`;都没有为 null。 */
     private fun said(body: String): String? {
         val parsed = runCatching { json.parseToJsonElement(body) }.getOrNull()
         val root = parsed as? JsonObject ?: (parsed as? JsonArray)?.firstOrNull() as? JsonObject
         val err = root?.get("error")
+        val errorsArray = (root?.get("errors") as? JsonArray)?.firstOrNull() as? JsonObject
         return (err as? JsonObject)?.str("message") ?: (err as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
+            ?: errorsArray?.str("message")
             ?: root?.str("message") ?: root?.str("msg") ?: root?.str("detail")
     }
 
-    private fun JsonObject.str(k: String): String? = (this[k] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
 
     private const val DETAIL_MAX = 160
 }
