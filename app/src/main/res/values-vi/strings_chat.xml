@@ -8,9 +8,6 @@
     <string name="chat_greeting_evening">Chào buổi tối</string>
     <string name="chat_greeting_night">Thức khuya vậy</string>
     <string name="chat_empty_prompt">Mika nên làm gì?</string>
-    <string name="chat_example_github_star">Mở https://github.com/wangzan101/mika và tặng sao cho dự án.</string>
-    <string name="chat_example_follow">Mở X, tìm Wang Zan (@wangzan101), và theo dõi tài khoản đó.</string>
-    <string name="chat_example_group_summary">Mở WhatsApp và tóm tắt các tin nhắn chưa đọc hôm nay, làm nổi bật những gì cần tôi trả lời.</string>
     <string name="chat_example_alarms">Đặt báo thức lúc 9:40, 9:50 và 10:00 sáng mai.</string>
     <string name="chat_example_replace_title">Thay bản nháp hiện tại?</string>
     <string name="chat_example_replace_body">Tác vụ này sẽ thay thế những gì bạn đã nhập.</string>
@@ -260,9 +257,6 @@
     <plurals name="drawer_archive_many_skipped">
         <item quantity="other">%1$d chưa được lưu trữ</item>
     </plurals>
-    <string name="chat_example_github_star_title">Tặng sao cho dự án GitHub</string>
-    <string name="chat_example_follow_title">Theo dõi một nhà sáng tạo</string>
-    <string name="chat_example_group_summary_title">Tóm tắt trò chuyện nhóm</string>
     <string name="chat_example_alarms_title">Đặt vài báo thức</string>
     <string name="chat_example_pdf_title">Tóm tắt PDF</string>
     <string name="chat_example_schedule_title">Đặt nhắc nhở hằng ngày</string>
@@ -294,8 +288,6 @@
     <string name="chat_idea_email">Email mới nhất của tôi nói gì?</string>
     <string name="chat_idea_screenshot">Tìm ảnh chụp màn hình gần nhất</string>
     <string name="chat_idea_meeting">Thêm cuộc họp lúc 3 giờ chiều mai</string>
-    <string name="chat_example_share_title">Chia sẻ Mika với bạn bè</string>
-    <string name="chat_example_share">Chia sẻ liên kết dự án Mika https://github.com/wangzan101/mika với một người bạn và nói rằng nó có thể thao tác điện thoại giúp họ.</string>
     <string name="chat_video">Video</string>
     <string name="chat_video_play">Phát</string>
     <string name="chat_editing_message">Đang sửa tin nhắn</string>

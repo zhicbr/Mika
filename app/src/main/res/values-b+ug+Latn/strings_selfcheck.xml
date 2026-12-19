@@ -9,9 +9,7 @@
     <string name="selfcheck_checks">Tekshürüsh türliri</string>
     <string name="selfcheck_report">Doklat</string>
     <string name="selfcheck_copy">Doklatni köchürüsh</string>
-    <string name="selfcheck_github">GitHub ta inkas qayturush</string>
     <string name="selfcheck_copied">Doklat köchürüldi</string>
-    <string name="selfcheck_github_copied">Doklat köchürüldi, ëchilghan bettiki «özini tekshürüsh doklati» bölikige chaplang.</string>
     <string name="selfcheck_report_note">Doklatta peqet üsküne tipi, sistëma neshri we her bir türning netijisila bar, hësabat, ep tizimliki we sizning mezmunliringizni öz ichige almaydu. Ewetishtin burun bir körüp chiqsingiz bolidu.</string>
 
     <string name="selfcheck_check_device">Üsküne</string>

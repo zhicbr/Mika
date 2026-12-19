@@ -9,9 +9,7 @@
     <string name="selfcheck_checks">الفحوصات</string>
     <string name="selfcheck_report">التقرير</string>
     <string name="selfcheck_copy">نسخ التقرير</string>
-    <string name="selfcheck_github">الإبلاغ على GitHub</string>
     <string name="selfcheck_copied">نُسخ التقرير</string>
-    <string name="selfcheck_github_copied">نُسخ التقرير. الصقه في «تقرير الفحص الذاتي» في الصفحة التي ستُفتح.</string>
     <string name="selfcheck_report_note">لا يتضمن التقرير سوى طراز الهاتف وإصدار النظام ونتيجة كل فحص، ولا يتضمن الحسابات أو قوائم التطبيقات أو محتواك. يمكنك قراءته قبل نشره.</string>
 
     <string name="selfcheck_check_device">الجهاز</string>

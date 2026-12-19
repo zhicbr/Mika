@@ -8,9 +8,6 @@
     <string name="chat_greeting_evening">Selamat malam</string>
     <string name="chat_greeting_night">Belum tidur?</string>
     <string name="chat_empty_prompt">Apa yang harus dikerjakan Mika?</string>
-    <string name="chat_example_github_star">Buka https://github.com/wangzan101/mika dan beri bintang pada proyek ini.</string>
-    <string name="chat_example_follow">Buka X, cari Wang Zan (@wangzan101), lalu ikuti akun tersebut.</string>
-    <string name="chat_example_group_summary">Buka WhatsApp dan rangkum pesan yang belum dibaca hari ini, dengan menandai semua yang perlu saya balas.</string>
     <string name="chat_example_alarms">Pasang alarm pukul 9.40, 9.50, dan 10.00 besok pagi.</string>
     <string name="chat_example_replace_title">Ganti draf saat ini?</string>
     <string name="chat_example_replace_body">Tugas yang direkomendasikan akan mengganti teks yang sudah Anda ketik.</string>
@@ -260,9 +257,6 @@
     <plurals name="drawer_archive_many_skipped">
         <item quantity="other">%1$d tidak diarsipkan</item>
     </plurals>
-    <string name="chat_example_github_star_title">Beri bintang pada proyek GitHub</string>
-    <string name="chat_example_follow_title">Ikuti seorang kreator</string>
-    <string name="chat_example_group_summary_title">Ringkas obrolan grup</string>
     <string name="chat_example_alarms_title">Atur beberapa alarm</string>
     <string name="chat_example_pdf_title">Ringkas PDF</string>
     <string name="chat_example_schedule_title">Atur pengingat harian</string>
@@ -296,8 +290,6 @@
     <string name="chat_idea_screenshot">Temukan tangkapan layar terbaru saya</string>
     <string name="chat_idea_meeting">Tambahkan rapat besok pukul 15.00</string>
     <!-- 空对话推广卡上的一句话说明;完整提示词点了才填进输入框 -->
-    <string name="chat_example_share_title">Bagikan Mika ke teman</string>
-    <string name="chat_example_share">Bagikan tautan proyek Mika https://github.com/wangzan101/mika ke seorang teman, dan bilang Mika bisa mengoperasikan ponsel untuknya.</string>
     <string name="chat_video">Video</string>
     <string name="chat_video_play">Putar</string>
     <string name="chat_editing_message">Mengedit pesan</string>

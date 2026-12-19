@@ -21,16 +21,18 @@ class UpdateMirrorStoreTest {
 
     private fun loaded(store: UpdateMirrorStore) = store.apply { ensureLoaded() }
 
-    @Test fun missingFileIsSeededWithPresetsOnce() {
+    @Test fun missingFileStartsDisabledWithoutPresets() {
         val store = loaded(store())
-        assertEquals(UpdateMirrors.PRESETS.map { it.prefix }, store.mirrors.value.map { it.prefix })
-        assertTrue(store.enabled.value) // 镜像下载默认打开
+        assertTrue(store.mirrors.value.isEmpty())
+        assertFalse(store.enabled.value) // 默认不启用第三方镜像
         assertTrue(file().isFile)
 
-        // 用户改过之后再次启动,不会被预设覆盖。
-        store.delete(store.mirrors.value.first().id)
+        // 用户自己加镜像并启用后再次启动会保留。
+        assertNull(store.add("Custom", "https://mirror.example.test/"))
+        assertNull(store.setEnabled(true))
         val again = loaded(UpdateMirrorStore(file()))
-        assertEquals(UpdateMirrors.PRESETS.size - 1, again.mirrors.value.size)
+        assertTrue(again.enabled.value)
+        assertEquals(listOf("https://mirror.example.test/"), again.mirrors.value.map { it.prefix })
     }
 
     @Test fun addNormalizesPrefixAndFallsBackToHostForName() {
@@ -47,6 +49,7 @@ class UpdateMirrorStoreTest {
 
     @Test fun rejectsUnsafeOrDuplicateMirrors() {
         val store = loaded(store())
+        assertNull(store.add("One", "https://one.example.test/"))
         for (bad in listOf(
             "http://mirror.example.test/",
             "https://user:pass@mirror.example.test/",
@@ -58,8 +61,8 @@ class UpdateMirrorStoreTest {
             assertEquals(bad, UpdateMirrorError.InvalidPrefix, store.add("", bad))
         }
         assertEquals(UpdateMirrorError.InvalidName, store.add("x".repeat(UpdateMirrors.NAME_MAX + 1), "https://m.example.test/"))
-        assertEquals(UpdateMirrorError.Duplicate, store.add("", "https://ghfast.top"))
-        assertEquals(UpdateMirrors.PRESETS.size, store.mirrors.value.size)
+        assertEquals(UpdateMirrorError.Duplicate, store.add("", "https://one.example.test"))
+        assertEquals(1, store.mirrors.value.size)
         assertFalse(file().readText().contains("m.example.test"))
     }
 
@@ -76,11 +79,13 @@ class UpdateMirrorStoreTest {
 
     @Test fun updateDeleteAndReorderArePersisted() {
         val store = loaded(store())
+        assertNull(store.add("A", "https://a.example.test/"))
+        assertNull(store.add("B", "https://b.example.test/"))
         val first = store.mirrors.value[1]
         assertNull(store.update(first.id, "Renamed", "https://changed.example.test/"))
         assertEquals("Renamed", store.mirrors.value[1].name)
         assertEquals("https://changed.example.test/", store.mirrors.value[1].prefix)
-        assertEquals(UpdateMirrorError.Duplicate, store.update(first.id, "x", "https://gh-proxy.com/"))
+        assertEquals(UpdateMirrorError.Duplicate, store.update(first.id, "x", "https://a.example.test/"))
 
         val reordered = store.mirrors.value.map { it.id }.reversed()
         assertNull(store.reorder(reordered))
@@ -103,21 +108,18 @@ class UpdateMirrorStoreTest {
         assertTrue(loaded(UpdateMirrorStore(file())).enabled.value)
     }
 
-    @Test fun oldFilesAreSwitchedOnOnceThenUserChoiceSticks() {
-        // 默认打开之前存下的文件:开关是关的、没有标记
+    @Test fun oldDisabledFileStaysDisabled() {
         file().writeText("""{"enabled":false,"mirrors":[{"id":"1","name":"One","prefix":"https://one.example.test/"}]}""")
         val store = loaded(store())
-        assertTrue(store.enabled.value)
+        assertFalse(store.enabled.value)
         assertEquals(listOf("1"), store.mirrors.value.map { it.id })
-        assertTrue(loaded(UpdateMirrorStore(file())).enabled.value)
-
-        // 之后用户自己关掉,再启动也不会被重新打开
-        assertNull(store.setEnabled(false))
         assertFalse(loaded(UpdateMirrorStore(file())).enabled.value)
     }
 
-    @Test fun userTurningItOffOnAFreshInstallSticks() {
+    @Test fun userTurningItOnAndOffOnAFreshInstallSticks() {
         val store = loaded(store())
+        assertNull(store.setEnabled(true))
+        assertTrue(loaded(UpdateMirrorStore(file())).enabled.value)
         assertNull(store.setEnabled(false))
         assertFalse(loaded(UpdateMirrorStore(file())).enabled.value)
     }

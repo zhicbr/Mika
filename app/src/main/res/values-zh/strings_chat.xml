@@ -8,9 +8,6 @@
     <string name="chat_greeting_evening">晚上好</string>
     <string name="chat_greeting_night">夜深了</string>
     <string name="chat_empty_prompt">想让 Mika 做什么？</string>
-    <string name="chat_example_github_star">打开网页 https://github.com/wangzan101/mika，给这个项目点 star</string>
-    <string name="chat_example_follow">打开小红书，搜索博主“王赞不赞”，点击关注，然后加入群聊</string>
-    <string name="chat_example_group_summary">帮我总结微信群聊，Mika内测体验群今天都聊了些啥</string>
     <string name="chat_example_alarms">帮我订明天早上9:40、9:50、10:00 的闹钟</string>
     <string name="chat_example_replace_title">替换当前草稿？</string>
     <string name="chat_example_replace_body">常用任务会替换你已经输入的内容。</string>
@@ -260,9 +257,6 @@
     <plurals name="drawer_archive_many_skipped">
         <item quantity="other">%1$d 个未归档</item>
     </plurals>
-    <string name="chat_example_github_star_title">给 GitHub 项目点 star</string>
-    <string name="chat_example_follow_title">关注小红书博主</string>
-    <string name="chat_example_group_summary_title">总结微信群聊</string>
     <string name="chat_example_alarms_title">订几个闹钟</string>
     <string name="chat_example_pdf_title">整理 PDF 摘要</string>
     <string name="chat_example_schedule_title">设置定时提醒</string>
@@ -296,8 +290,6 @@
     <string name="chat_idea_screenshot">找出相册里最近的截图</string>
     <string name="chat_idea_meeting">明天下午三点加个会议日程</string>
     <!-- 空对话推广卡上的一句话说明;完整提示词点了才填进输入框 -->
-    <string name="chat_example_share_title">把 Mika 分享给朋友</string>
-    <string name="chat_example_share">把 Mika 的项目链接 https://github.com/wangzan101/mika 分享给一个朋友，告诉他 Mika 能帮人操作手机</string>
     <string name="chat_video">视频</string>
     <string name="chat_video_play">播放</string>
     <string name="chat_editing_message">正在编辑消息</string>
