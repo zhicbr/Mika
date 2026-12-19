@@ -16,6 +16,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
  */
 object DownloadUrls {
     private val release = "${MikaLinks.RELEASES}/download/".toHttpUrl()
+    private val voiceRelease = MikaLinks.VOICE_PACK_RELEASE.toHttpUrl()
     private val commit = "[0-9a-f]{40}"
     /** 上游主机和它的固定提交路径形式:`/<作者>/<仓库>/resolve/<提交>/…`、`/<作者>/<仓库>/<提交>/…`。 */
     private val upstream = mapOf(
@@ -23,13 +24,24 @@ object DownloadUrls {
         "raw.githubusercontent.com" to Regex("/[^/]+/[^/]+/$commit/.+"),
     )
 
-    /** [url] 是 Mika 仓库的 HTTPS 发布附件,且以 [suffix] 结尾(不分大小写;为空不限)。 */
+    /** [url] 是本仓库的 HTTPS 发布附件,且以 [suffix] 结尾(不分大小写;为空不限)。 */
     fun requireRelease(url: String, suffix: String?) {
         val parsed = url.toHttpUrl()
         requireHttps(parsed)
         require(parsed.host == release.host)
         require(parsed.encodedPath.startsWith(release.encodedPath))
         requireSuffix(parsed, suffix)
+    }
+
+    /** 语音包专用的发布附件校验：允许本仓库发布附件，或上游固定的 voice-models-v1 附件。 */
+    private fun requirePackRelease(url: String) {
+        val parsed = url.toHttpUrl()
+        requireHttps(parsed)
+        require(parsed.host == release.host)
+        require(
+            parsed.encodedPath.startsWith(release.encodedPath) ||
+                parsed.encodedPath.startsWith(voiceRelease.encodedPath),
+        )
     }
 
     /**
@@ -44,7 +56,7 @@ object DownloadUrls {
         }
         require(mirrors.any { url == it.prefix + official }) { "not an official or configured mirror URL" }
         // 更新包的官方地址调用方已先验过;语音包有两种官方地址,镜像只能套在 Release 地址上。
-        if (suffix == null) requireRelease(official, null)
+        if (suffix == null) requirePackRelease(official)
         val parsed = url.toHttpUrl()
         require(parsed.isHttps)
         require(parsed.username.isEmpty() && parsed.password.isEmpty())
@@ -53,7 +65,7 @@ object DownloadUrls {
 
     private fun requireOfficialPackUrl(url: String) {
         val parsed = url.toHttpUrl()
-        if (parsed.host == release.host) return requireRelease(url, null)
+        if (parsed.host == release.host) return requirePackRelease(url)
         requireHttps(parsed)
         val path = requireNotNull(upstream[parsed.host]) { "not a trusted voice-pack host" }
         require(parsed.query == null && parsed.fragment == null)

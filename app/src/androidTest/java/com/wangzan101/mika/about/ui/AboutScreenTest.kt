@@ -61,9 +61,9 @@ class AboutScreenTest {
         compose.setContent {
             MikaTheme {
                 AboutScreen(
-                    versionName = "0.1.0", build = "abc1234", beta = true, update = update, issueUrl = "issue://prefilled",
+                    versionName = "0.1.0", build = "abc1234", beta = true, update = update,
                     onCheck = { calls.checks++ }, onOpenUrl = { calls.urls += it },
-                    onSaveQr = { calls.saves++; true }, onOpenLicense = { calls.licenses++ }, onBack = {},
+                    onOpenLicense = { calls.licenses++ }, onBack = {},
                     diagnostics = { sampleDiagnostics },
                 )
             }
@@ -84,22 +84,12 @@ class AboutScreenTest {
         compose.onNodeWithText("版本 0.1.0").assertIsDisplayed()
         compose.onNodeWithText("Beta").assertIsDisplayed()
         compose.onNodeWithText("· 构建 abc1234").assertIsDisplayed()
-        for (t in listOf("检查更新", "更新记录", "联系作者", "在 X 上关注", "反馈问题", "开源仓库", "使用说明", AboutCopy.DATA_NOTE, AboutCopy.AUTHOR)) {
+        for (t in listOf("检查更新", "更新记录", AboutCopy.DIAGNOSTICS_TITLE, AboutCopy.DATA_NOTE)) {
             scrollTo(t)
             compose.onNodeWithText(t).assertIsDisplayed()
         }
         // 许可证只在页脚,不再单独一行
         compose.onAllNodesWithText("开源许可").assertCountEquals(0)
-    }
-
-    @Test
-    fun externalRowsOpenLinks() {
-        val calls = about()
-        for (t in listOf("在 X 上关注", "开源仓库", "使用说明")) {
-            scrollTo(t)
-            compose.onNodeWithText(t).performClick()
-        }
-        assertEquals(listOf(MikaLinks.X, MikaLinks.REPO, MikaLinks.README), calls.urls)
     }
 
     @Test
@@ -109,24 +99,12 @@ class AboutScreenTest {
         assertEquals(1, calls.licenses)
     }
 
+    /** 「诊断信息」先打开预览:整段文字看得见,点「复制」才进剪贴板。 */
     @Test
-    fun feedbackSheetHasGitHubAndDiagnostics() {
-        val calls = about()
-        compose.onNodeWithText("反馈问题").performClick()
-        compose.awaitOne(AboutCopy.FEEDBACK_SHEET_SUB)
-        compose.onAllNodesWithTag("feedback-option").assertCountEquals(2)
-        compose.onNodeWithText("复制诊断信息").assertIsDisplayed()
-        compose.onNodeWithText(AboutCopy.FEEDBACK_GITHUB).performClick()
-        compose.waitForIdle()
-        assertEquals(listOf("issue://prefilled"), calls.urls)
-    }
-
-    /** 「复制诊断信息」先打开预览:整段文字看得见,点「复制」才进剪贴板。 */
-    @Test
-    fun feedbackDiagnosticsPreviewsThenCopies() {
+    fun diagnosticsPreviewsThenCopies() {
         about()
-        compose.onNodeWithText("反馈问题").performClick()
-        compose.awaitOne("复制诊断信息").performClick()
+        scrollTo(AboutCopy.DIAGNOSTICS_TITLE)
+        compose.onNodeWithText(AboutCopy.DIAGNOSTICS_TITLE).performClick()
         compose.awaitOne("不包含 API Key、聊天内容和屏幕内容")
         compose.waitUntil(5_000) { compose.onAllNodesWithText(sampleDiagnostics).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("diagnostics-text").assertIsDisplayed()
@@ -139,20 +117,6 @@ class AboutScreenTest {
             clip = cm.primaryClip?.getItemAt(0)?.text?.toString()
         }
         assertEquals(sampleDiagnostics, clip)
-    }
-
-    /** 联系作者面板:作者微信码、提示和保存按钮都在,点保存走一次回调。 */
-    @Test
-    fun groupRowOpensGroupSheet() {
-        val calls = about()
-        scrollTo("联系作者")
-        compose.onNodeWithText("联系作者").performClick()
-        compose.awaitOne(AboutCopy.GROUP_SHEET_SUB).assertIsDisplayed()
-        compose.onNodeWithTag("wechat-qr").assertExists()
-        compose.onNodeWithText(AboutCopy.GROUP_HINT).assertExists()
-        compose.onNodeWithText(AboutCopy.SAVE_QR).performClick()
-        compose.waitForIdle()
-        assertEquals(1, calls.saves)
     }
 
     @Test

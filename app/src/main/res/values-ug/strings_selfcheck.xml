@@ -9,9 +9,7 @@
     <string name="selfcheck_checks">تەكشۈرۈش تۈرلىرى</string>
     <string name="selfcheck_report">دوكلات</string>
     <string name="selfcheck_copy">دوكلاتنى كۆچۈرۈش</string>
-    <string name="selfcheck_github">GitHub تا ئىنكاس قايتۇرۇش</string>
     <string name="selfcheck_copied">دوكلات كۆچۈرۈلدى</string>
-    <string name="selfcheck_github_copied">دوكلات كۆچۈرۈلدى، ئېچىلغان بەتتىكى «ئۆزىنى تەكشۈرۈش دوكلاتى» بۆلىكىگە چاپلاڭ.</string>
     <string name="selfcheck_report_note">دوكلاتتا پەقەت ئۈسكۈنە تىپى، سىستېما نەشرى ۋە ھەر بىر تۈرنىڭ نەتىجىسىلا بار، ھېسابات، ئەپ تىزىملىكى ۋە سىزنىڭ مەزمۇنلىرىڭىزنى ئۆز ئىچىگە ئالمايدۇ. ئەۋەتىشتىن بۇرۇن بىر كۆرۈپ چىقسىڭىز بولىدۇ.</string>
 
     <string name="selfcheck_check_device">ئۈسكۈنە</string>

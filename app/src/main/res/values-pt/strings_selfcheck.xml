@@ -9,9 +9,7 @@
     <string name="selfcheck_checks">Verificações</string>
     <string name="selfcheck_report">Relatório</string>
     <string name="selfcheck_copy">Copiar relatório</string>
-    <string name="selfcheck_github">Relatar no GitHub</string>
     <string name="selfcheck_copied">Relatório copiado</string>
-    <string name="selfcheck_github_copied">Relatório copiado. Cole-o em “Self-check report” na página que vai abrir.</string>
     <string name="selfcheck_report_note">O relatório contém apenas o modelo do celular, a versão do sistema e o resultado de cada verificação, sem contas, listas de apps nem o seu conteúdo. Você pode lê-lo antes de publicar.</string>
 
     <string name="selfcheck_check_device">Dispositivo</string>
